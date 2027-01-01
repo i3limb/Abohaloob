@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script src="js/gate.js" data-need="admin"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#075B68">
+  <meta name="theme-color" content="#0c0907" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="أبو حالوب">
+  <meta name="description" content="أبو حالوب - نظام جرد الوصولات وإدارة المبيعات والحسابات اليومية">
+  <title>أبو حالوب | جرد الوصولات</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="preload" href="fonts/Cairo-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/cashier.css">
+  <link rel="stylesheet" href="css/roles.css">
+  <link rel="preload" href="fonts/noto-kufi-arabic-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <header class="topbar noprint">
+    <div class="wrap">
+      <img class="logo" data-logo alt="شعار أبو حالوب">
+      <div class="brand-info">
+        <div class="brand-name">أبو حالوب</div>
+        <h1 id="ttl">جرد الوصولات</h1>
+        <div class="status-line">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hdate"></span>
+          <span id="cl" role="status"></span>
+          <span id="cof"></span>
+        </div>
+      </div>
+      <button type="button" class="cloud-up" id="cloudUp" aria-label="رفع للسحابة" title="رفع للسحابة"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18"/><path d="M12 20v-8m-3 3 3-3 3 3"/></svg></button>
+      <button class="undo" id="undo" disabled aria-label="تراجع عن آخر خطوة">
+        <span>↶ تراجع</span>
+        <small id="undoL"></small>
+      </button>
+    </div>
+  </header>
+
+  <button type="button" class="btn to-top noprint" id="toTop" aria-label="الرجوع لأعلى الصفحة" hidden>↑</button>
+  <main>
+    <!-- تنبيه تعارض المزامنة السحابية -->
+    <div class="warn sync-conflict noprint" id="syncWarn" hidden>
+      <span id="syncWarnT">توجد بيانات أحدث على السحابة من جهاز آخر.</span>
+      <button class="btn m" id="syncPull">سحب من السحابة</button>
+      <button class="btn" id="syncKeep">اعتماد جهازي</button>
+    </div>
+
+    <!-- شاشة اليوم -->
+    <div class="view" id="v-today">
+      <div class="warn noprint" id="dayWarn" role="status" hidden>
+        <span id="dayWarnT"></span>
+        <button type="button" class="btn m" id="dayGo">إنهاء اليوم</button>
+      </div>
+      <div class="warn noprint" id="bkWarn" hidden>
+        <span id="bkWarnT"></span>
+        <button class="btn m" id="bkGo">نسخ احتياطي</button>
+        <button class="btn" id="bkLater">لاحقاً</button>
+      </div>
+      <div class="warn edb noprint" id="editBar" hidden>
+        <span id="editT"></span>
+      </div>
+
+      <datalist id="dlEmp"></datalist>
+      <datalist id="dlIn"></datalist>
+      <datalist id="dlEx"></datalist>
+
+      <details id="pr">
+        <summary>المواد والأسعار (تعديل)</summary>
+        <div id="set"></div>
+        <button class="add" id="addItem">+ إضافة مادة</button>
+      </details>
+
+      <section id="curSec">
+        <h2>الدفعة الحالية</h2>
+        <div class="shifts" id="shifts" role="group" aria-label="اختيار الشفت">
+            <button type="button" data-s="0">ليلي</button>
+            <button type="button" data-s="1">صباحي</button>
+            <button type="button" data-s="2">مسائي</button>
+          </div>
+        <div class="isr noprint">
+          <input id="itemQ" type="search" placeholder="بحث عن مادة..." aria-label="بحث عن مادة" autocomplete="off" enterkeyhint="search">
+          <button class="btn" id="itemSold" aria-pressed="false">المباعة فقط</button>
+          <button class="btn" id="itemEdit">المواد والأسعار</button>
+        </div>
+        <div class="mut" id="itemNone" hidden>لا توجد مادة مطابقة للبحث.</div>
+        <div id="cur"></div>
+
+        <div class="dock">
+          <div class="dk1">
+            <div class="norow">
+              <input id="no" dir="ltr" placeholder="رقم الوصل" inputmode="numeric" pattern="[0-9\-,،\s]*" autocomplete="off" enterkeyhint="done" aria-label="أرقام الوصولات">
+              <label class="nrw" for="nr">
+            <input type="checkbox" id="nr">
+            <span>بدون وصل</span>
+          </label>
+            </div>
+            <div class="dkc">
+              <small>عدد الوصولات</small>
+              <div class="ctr">
+                <button type="button" id="rm" aria-label="إنقاص عدد الوصولات">−</button>
+                <input id="rc" inputmode="numeric" aria-label="عدد الوصولات">
+                <button type="button" class="p" id="rp" aria-label="زيادة عدد الوصولات">+</button>
+              </div>
+            </div>
+            <div class="dkn">
+              <small>صافي الدفعة</small>
+              <b id="bt">0</b>
+            </div>
+          </div>
+          <div class="dk2">
+            <button type="button" class="big" id="save">حفظ الوصل</button>
+          </div>
+
+        </div>
+      </section>
+
+      <section>
+        <h2>ملاحظات اليوم</h2>
+        <textarea id="note" placeholder="اكتب ملاحظات اليوم هنا..." aria-label="ملاحظات اليوم"></textarea>
+      </section>
+
+      <details id="logsD">
+        <summary id="logsS">الدفعات المحفوظة</summary>
+        <input id="receiptQ" class="log-search" type="search" inputmode="numeric" placeholder="بحث برقم الوصل في دفعات اليوم..." aria-label="بحث برقم الوصل في دفعات اليوم" autocomplete="off">
+        <div id="logs"></div>
+      </details>
+
+      <section>
+        <h2>إنهاء اليوم</h2>
+        <div class="lab">
+          <span>تاريخ اليوم</span>
+          <input type="date" id="dt" aria-label="تاريخ اليوم">
+        </div>
+        <div class="lab">
+          <span>الباقي بالكاشير (خردة لليوم التالي)</span>
+          <input id="cashIn" data-money="1" inputmode="decimal" placeholder="0" aria-label="الباقي بالكاشير">
+        </div>
+        <div class="mut" id="endInfo"></div>
+        <div class="mut" id="seqEnd" style="font-weight:700"></div>
+        <div class="mut" id="gapWarnEnd" hidden style="font-weight:700;color:var(--bad)"></div>
+        <button type="button" class="big alt" id="endDay">إنهاء اليوم وحفظه</button>
+      </section>
+
+      <button type="button" class="link" id="discard">مسح اليوم</button>
+    </div>
+
+    <!-- استلام دفعات الكاشيرية -->
+    <div class="view" id="v-recv" hidden>
+      <section>
+        <h2>استلام الوصولات</h2>
+        <div class="stack"><select id="rvWho" aria-label="الكاشير"><option value="">اختر الكاشير</option></select></div>
+        <div class="mut" id="rvSum"></div>
+        <div id="rvList"></div>
+      </section>
+      <section>
+        <details open><summary>المصاريف المعلقة</summary><div id="rvEx"></div></details>
+      </section>
+      <section>
+        <h2>المطلوب لكل شفت</h2>
+        <div class="stack"><input type="date" id="srDate" aria-label="تاريخ الشفتات"><button type="button" class="btn" id="srGo">تحديث</button></div>
+        <div id="srBox"></div>
+      </section>
+      <details id="rvFind">
+        <summary>بحث برقم الوصل (للتأكد)</summary>
+        <form class="rv-form" id="rvForm">
+          <input id="rvNo" dir="ltr" inputmode="numeric" placeholder="رقم الوصل" autocomplete="off" aria-label="رقم الوصل">
+        </form>
+        <div id="rvOut" role="status"></div>
+      </details>
+      <details id="errBox">
+        <summary>أخطاء الأجهزة</summary>
+        <div id="errList"></div>
+      </details>
+      <details id="acBox">
+        <summary>حسابات الكاشيرية</summary>
+        <div id="acList"></div>
+        <form class="stack" id="acForm">
+          <input id="acName" placeholder="اسم المستخدم" autocomplete="off" required aria-label="اسم المستخدم">
+          <input id="acPass" type="password" placeholder="كلمة السر (8 أحرف على الأقل)" autocomplete="new-password" minlength="8" required aria-label="كلمة السر">
+          <select id="acRole" aria-label="نوع الحساب">
+            <option value="cashier:0">كاشير — ليلي</option>
+            <option value="cashier:1">كاشير — صباحي</option>
+            <option value="cashier:2">كاشير — مسائي (بديل المسؤول)</option>
+            <option value="owner">مالك (قراءة فقط)</option>
+            <option value="admin">مسؤول</option>
+          </select>
+          <button class="big alt">إنشاء الحساب</button>
+        </form>
+      </details>
+    </div>
+
+    <!-- شاشة المصاريف والدخل -->
+    <div class="view" id="v-exp" hidden>
+      <section>
+        <h2>مصاريف خارجة</h2>
+        <div id="exL"></div>
+            <div class="warn" id="exWarn" role="status" hidden></div>
+        <div class="chips" id="chEx" hidden></div>
+        <button type="button" class="add" id="add_exl">+ إضافة مصروف</button>
+        <div class="lab tot"><span>إجمالي المصاريف</span><b id="exTot">0</b></div>
+        <div class="lab"><span>سلف اليوم (من تبويب الرواتب)</span><b id="exAdv">0</b></div>
+        <div class="lab tot"><span>المصاريف + السلف</span><b id="exAll">0</b></div>
+      </section>
+
+      <section>
+        <h2>دخل إضافي (خارج المبيعات)</h2>
+        <div id="inL"></div>
+        <div class="chips" id="chIn" hidden></div>
+        <button type="button" class="add" id="add_inl">+ إضافة دخل</button>
+        <div class="lab tot"><span>إجمالي الدخل الإضافي</span><b id="inTot">0</b></div>
+      </section>
+    </div>
+
+    <div class="view" id="v-pay" hidden>
+      <div class="pay-col">
+        <section id="payEmpSec">
+          <h2>الموظفون</h2>
+          <div id="payCards"></div>
+          <details id="payEdit">
+            <summary>الأسماء والرواتب</summary>
+            <div id="payL"></div>
+            <button type="button" class="add" id="payAdd">+ إضافة موظف</button>
+          </details>
+        </section>
+
+        <section class="pay-entry" id="payAdvSec">
+          <h2>سلف موظفين</h2>
+          <div id="adL"></div>
+          <div class="chips" id="chAd" hidden></div>
+          <button type="button" class="add" id="add_adl">+ إضافة سلفة</button>
+          <div class="lab tot"><span>إجمالي السلف</span><b id="adTot">0</b></div>
+        </section>
+
+        <section class="pay-entry" id="payDedSec">
+          <h2>خصومات موظفين</h2>
+          <div id="dedL"></div>
+          <div class="chips" id="chDe" hidden></div>
+          <button type="button" class="add" id="add_dedl">+ إضافة خصم</button>
+          <div class="lab tot"><span>إجمالي الخصومات</span><b id="deTot">0</b></div>
+        </section>
+      </div>
+
+      <section class="rp" id="payRepSec">
+        <h2>تقرير الرواتب</h2>
+        <div class="dates"><label>من<input type="date" id="payFrom"></label><label>إلى<input type="date" id="payTo"></label></div>
+        <div class="hint pay-rule">يُحتسب الراتب للأشهر التقويمية المكتملة فقط (مثال: 1 إلى 31).</div>
+        <div class="hint" id="payDays"></div>
+        <div class="sc" id="payOut"></div>
+        <div class="bar"><button type="button" class="btn m" id="payPdf">تصدير الرواتب PDF</button></div>
+        <hr>
+        <h3>كشف حساب موظف</h3>
+        <label>اختر الموظف<select id="payEmpSelect"><option value="">اختر موظفاً</option></select></label>
+        <div class="sc" id="payEmpOut"></div>
+        <div class="bar"><button type="button" class="btn m" id="payEmpPdf" disabled>تصدير كشف الموظف PDF</button></div>
+      </section>
+    </div>
+
+    <!-- شاشة الملخص ولوحة المعلومات -->
+    <div class="view" id="v-sum" hidden>
+      <div class="jump noprint" id="sumJump"><button type="button" class="btn" data-go="sumStats">ملخص اليوم</button><button type="button" class="btn" data-go="pnBox">غير المستلم</button><button type="button" class="btn" data-go="gs">تفاصيل المجموع</button><button type="button" class="btn" data-go="shAcc">الشفتات</button><button type="button" class="btn" data-go="sChSh">التحليل البياني</button><button type="button" class="btn" data-go="seqBody">تسلسل الوصولات</button><button type="button" class="btn" data-go="prItems">الأرباح</button><button type="button" class="btn" data-go="sumItems">المبيعات حسب المادة</button><button type="button" class="btn" data-go="sumLists">المصروفات والدخل</button></div>
+      <details open>
+        <summary>تفاصيل مجموع اليوم</summary>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th scope="col">المادة</th><th scope="col">العدد</th><th scope="col">السعر</th><th scope="col">المبلغ</th></tr>
+            </thead>
+            <tbody id="day"></tbody>
+          </table>
+        </div>
+        <div class="lab tot"><span>إجمالي المبيعات</span><b id="gs">0</b></div>
+        <div class="lab"><span>عدد الوصولات الكلي</span><b id="gr">0</b></div>
+        <div class="lab"><span>المصاريف + السلف</span><b id="spT">0</b></div>
+        <div class="lab"><span>باقي اليوم السابق (دخل إضافي تلقائي)</span><b id="cyT">0</b></div>
+        <div class="lab"><span>دخل إضافي (باقي أمس + إدخالات)</span><b id="incT">0</b></div>
+        <div class="lab tot net"><span>الصافي</span><b id="nt">0</b></div>
+        <div class="lab tot net"><span>المبلغ المطلوب (الصافي + الدخل الإضافي)</span><b id="nt2">0</b></div>
+        <div class="lab tot net" id="rpRow" hidden><span>الربح الحقيقي لليوم بعد المصاريف الثابتة</span><b id="rpVal">0</b></div>
+      </details>
+
+      <details open>
+        <summary>ملخص اليوم لحد هذه اللحظة</summary>
+        <div class="stats" id="sumStats"></div>
+        <div class="mut" id="sumNote"></div>
+      </details>
+
+      <details open id="intelWrap">
+        <summary>ملخص وبحث سريع (محلي)</summary>
+        <div class="intel-box">
+          <h3>الملخص اليومي</h3>
+          <div class="hint" id="intelSummary"></div>
+          <h3>تنبيهات الأرقام غير المعتادة</h3>
+          <div class="hint" id="intelAlerts"></div>
+          <h3>توقع المبيعات</h3>
+          <div class="hint" id="intelForecast"></div>
+          <hr>
+          <h3>ابحث في البيانات المحلية</h3>
+          <div class="intel-query">
+            <input id="intelQuery" type="search" placeholder="مثال: وصل 125 · سلف أحمد · 2026-12-21 · أعلى يوم مبيعات" aria-label="ابحث في بيانات أبو حالوب">
+            <button type="button" class="btn m" id="intelSearchBtn">بحث</button>
+          </div>
+          <pre class="intel-output" id="intelSearchResult" aria-live="polite">الصيغ المدعومة: وصل 125 · سلف أحمد · 2026-12-21 · أعلى يوم مبيعات</pre>
+        </div>
+      </details>
+
+      <details open id="shWrap">
+        <summary>حساب الشفتات</summary>
+        <div id="shAcc"></div>
+        <div class="bar noprint" style="padding:10px;margin:0">
+          <button type="button" class="btn m" id="shPdf">تصدير مبيعات الشفتات PDF</button>
+        </div>
+      </details>
+
+      <details open id="chWrap">
+        <summary>التحليل البياني لليوم</summary>
+        <div class="cpad">
+          <div class="sub">المبيعات حسب الشفت</div>
+          <div id="sChSh"></div>
+          <div class="sub">المبيعات حسب المادة</div>
+          <div id="sChIt"></div>
+        </div>
+      </details>
+
+      <details open id="seqWrap">
+        <summary>تسلسل الوصولات</summary>
+        <div id="seqBody"></div>
+      </details>
+
+      <details open id="prWrap" hidden>
+        <summary>أرباح المواد وصافي الربح</summary>
+        <div id="prItems"></div>
+      </details>
+
+      <details open class="noprint">
+        <summary>أغراض غير المستلمة</summary>
+        <div id="pnBox"></div>
+        <button type="button" class="btn" id="pnGo">تحديث</button>
+      </details>
+      <details open>
+        <summary>المبيعات حسب المادة (مرتبة)</summary>
+        <div id="sumItems"></div>
+      </details>
+
+      <details open>
+        <summary>المصروفات والدخل</summary>
+        <div id="sumLists"></div>
+      </details>
+    </div>
+
+    <!-- شاشة ورقة الكافيه -->
+    <div class="view" id="v-sheet" hidden>
+      <div class="bar noprint">
+        <button type="button" class="btn m" id="prSheet">طباعة الورقة</button>
+        <button type="button" class="btn" id="svSheet">تصدير PDF</button>
+        <button type="button" class="btn" id="svBlank">ورقة فارغة PDF</button>
+      </div>
+      <div id="sheetOut"></div>
+    </div>
+
+    <!-- شاشة الأرشيف والتقارير -->
+    <div class="view" id="v-arch" hidden>
+      <details class="noprint">
+        <summary>التقرير الشهري: ما تحسّن وما تراجع</summary>
+        <div class="cpad">
+          <button type="button" class="btn" id="mrPrev">الشهر السابق</button>
+          <button type="button" class="btn" id="mrNext">الشهر التالي</button>
+          <div class="sub" id="mrTitle"></div>
+          <div id="mrBody"></div>
+          <button type="button" class="big alt" id="mrPdf">تصدير التقرير الشهري PDF</button>
+        </div>
+      </details>
+      <div id="archList">
+        <div class="jump" id="jump"><button type="button" class="btn" data-go="pmW">أسبوعي وشهري</button><button type="button" class="btn" data-go="rpShow">تقرير مخصص</button><button type="button" class="btn" data-go="chTr">الرسوم</button><button type="button" class="btn" data-go="auFrom">تدقيق الوصولات</button><button type="button" class="btn" data-go="fxL">المصاريف الثابتة</button><button type="button" class="btn" data-go="pExp">كشف المصاريف</button><button type="button" class="btn" data-go="pEmp">الموظفون</button><button type="button" class="btn" data-go="dedBox">السلف والخصومات</button><button type="button" class="btn" data-go="pTop">الأكثر مبيعاً</button><button type="button" class="btn" data-go="dayList">الأيام المحفوظة</button></div>
+        <details>
+        <summary>السلف والخصومات</summary>
+          <div class="rp">
+            <div class="dates"><label>من<input type="date" id="dedFrom"></label><label>إلى<input type="date" id="dedTo"></label></div>
+            <div id="dedBox"></div>
+          </div>
+        </details>
+
+        <details open>
+        <summary>المجموع والتقارير الدورية</summary>
+          <div class="seg">
+            <button type="button" class="btn" id="pmW" aria-pressed="true">أسبوع</button>
+            <button type="button" class="btn" id="pmM" aria-pressed="false">شهر</button>
+          </div>
+          <div class="nav2">
+            <button type="button" class="btn" id="pPrev">السابق</button>
+            <span id="pLbl"></span>
+            <button type="button" class="btn" id="pNext">التالي</button>
+          </div>
+          <div class="stats" id="pStats"></div>
+          <div class="mut" id="pNote"></div>
+          <button type="button" class="big alt" id="pRep">تصدير تقرير PDF</button>
+          <div id="pCmp" class="cpad"></div>
+        </details>
+
+        <details>
+        <summary>التقرير المالي المخصص</summary>
+          <div class="rp">
+            <div class="dates noprint"><label>من<input type="date" id="rpFrom"></label><label>إلى<input type="date" id="rpTo"></label></div>
+            <div class="bar noprint"><button type="button" class="btn m" id="rpShow">عرض التقرير</button><button type="button" class="btn" id="rpPdf" disabled>تصدير PDF</button><button type="button" class="btn" id="rpPrint" disabled>طباعة</button></div>
+            <div id="rpOut" role="status"></div>
+          </div>
+        </details>
+
+        <details open>
+        <summary>رسوم بيانية للفترة</summary>
+          <div class="cpad">
+            <div class="sub">تطور المبيعات خلال الأيام</div>
+            <div id="chTr"></div>
+            <div class="sub">المبيعات حسب الشفت</div>
+            <div id="chSh"></div>
+            <div class="sub">المبيعات حسب المادة</div>
+            <div id="chIt"></div>
+            <div class="sub">توزيع المصاريف</div>
+            <div id="chEx2"></div>
+          </div>
+        </details>
+
+        <details id="auSec">
+          <summary>تدقيق أرقام الوصولات – كامل الأرشيف</summary>
+          <div class="au">
+            <div class="row2">
+              <label>من تاريخ<input type="date" id="auFrom"></label>
+              <label>إلى تاريخ<input type="date" id="auTo"></label>
+            </div>
+            <label class="lab">
+              <span>تضمين اليوم الحالي (غير المؤرشف) بالفحص</span>
+              <input type="checkbox" id="auCur">
+            </label>
+            <div class="stats" id="auStats"></div>
+            <div id="auState" role="status"></div>
+            <div id="auMiss"></div>
+            <div id="auDup"></div>
+            <div id="auMis"></div>
+            <div id="auInc"></div>
+            <div id="auDet" role="status"></div>
+            <button type="button" class="big" id="auPdfMiss">تصدير الناقصة PDF</button>
+            <button type="button" class="big alt" id="auPrMiss">طباعة الناقصة</button>
+            <button type="button" class="big alt" id="auPdfDup">تصدير المكررة PDF</button>
+            <button type="button" class="big alt" id="auPdfMis">تصدير اختلاف العدد PDF</button>
+          </div>
+        </details>
+
+        <details class="half" open>
+        <summary>المصاريف الثابتة الشهرية</summary>
+          <div id="fxL"></div>
+          <button type="button" class="add" id="fxAdd">+ إضافة مصروف ثابت</button>
+          <div class="mut" id="fxT"></div>
+        </details>
+
+        <details class="half" open>
+        <summary>كشف المصاريف</summary>
+          <div id="pExp"></div>
+        </details>
+
+        <details class="half" open>
+        <summary>الموظفون: سلف وخصومات</summary>
+          <div id="pEmp"></div>
+        </details>
+
+        <details class="half" open>
+        <summary>أكثر المواد مبيعاً (كل الأرشيف)</summary>
+          <div id="pTop"></div>
+        </details>
+
+        <details open>
+        <summary>الأيام المحفوظة</summary>
+          <div class="cpad">
+            <input id="dayQ" type="search" placeholder="بحث: تاريخ أو ملاحظة" aria-label="بحث في الأيام المؤرشفة" autocomplete="off">
+          </div>
+          <div id="dayList"></div>
+        </details>
+      </div>
+      <div id="archDay" hidden></div>
+    </div>
+
+    <!-- شاشة النسخ الاحتياطي والمزامنة -->
+    <div class="view" id="v-bk" hidden>
+      <section>
+        <h2>نسخة احتياطية</h2>
+        <div class="mut" id="bkInfo"></div>
+        <div class="mut" id="svInfo"></div>
+        <label class="lab">
+          <span>تنزيل نسخة احتياطية تلقائياً عند إنهاء اليوم</span>
+          <input type="checkbox" id="abT">
+        </label>
+        <label class="lab">
+          <span>الجهاز الرئيسي<small class="risk">تنبيه: يستبدل نسخة السحابة بدون سؤال. فعّله على جهاز واحد فقط.</small></span>
+          <input type="checkbox" id="mainDev">
+        </label>
+        <button type="button" class="big" id="exp">تصدير نسخة احتياطية</button>
+        <div class="mut" style="padding-top:0;margin-top:-6px;text-align:center">ملف بصيغة JSON يحتوي كامل البيانات والأرشيف.</div>
+        <button type="button" class="big alt" id="shr" hidden>مشاركة النسخة الاحتياطية</button>
+        <button type="button" class="big alt" id="forceSync">مزامنة الآن</button>
+        <button type="button" class="big alt" id="restoreLocal">استعادة النسخة المحلية</button>
+        <button type="button" class="big alt" id="restoreCloud">استعادة النسخة السحابية</button>
+        <button type="button" class="big alt" id="checkIntegrity">فحص سلامة البيانات</button>
+        <div id="integrityBox" class="mut" role="status" aria-live="polite"></div>
+      </section>
+
+      <section>
+        <h2>استيراد نسخة احتياطية</h2>
+        <input type="file" id="fileIn" class="vh" accept=".json,application/json">
+        <label class="big alt" for="fileIn">اختيار ملف للاستيراد</label>
+        <div id="impBox"></div>
+      </section>
+
+      <div class="mut" id="bkMsg" role="status"></div>
+      <button type="button" class="big alt" id="logout">تسجيل الخروج</button>
+    </div>
+
+    <footer class="footer-brand noprint">
+      <img class="logo" data-logo alt="شعار أبو حالوب">
+      <div>أبو حالوب · منذ 1993</div>
+    </footer>
+  </main>
+
+  <nav class="nav-tabs noprint" aria-label="التنقل الرئيسي">
+    <div class="wrap" id="tabs">
+      <button type="button" data-v="today">اليوم</button>
+      <button type="button" data-v="recv">الاستلام</button>
+      <button type="button" data-v="exp">المصاريف</button>
+      <button type="button" data-v="pay">الرواتب</button>
+      <button type="button" data-v="sum">الملخص</button>
+      <button type="button" data-v="sheet">الورقة</button>
+      <button type="button" data-v="arch">الأرشيف</button>
+      <button type="button" data-v="bk">النسخ</button>
+    </div>
+  </nav>
+
+  <dialog id="rvSheet" aria-labelledby="shTitle">
+    <div class="sh-top">
+      <button type="button" class="sh-x" id="shClose" aria-label="إغلاق">✕</button>
+      <b id="shTitle"></b>
+      <span class="mut" id="shCount"></span>
+    </div>
+    <div class="sh-body" id="shBody"></div>
+    <div class="sh-msg" id="shMsg" role="status"></div>
+    <div class="sh-foot">
+      <button type="button" class="big" id="shOk">استلم ✓</button>
+      <div class="sh-row">
+        <button type="button" class="btn" id="shPrev">السابق</button>
+        <button type="button" class="btn" id="shEdit">تعديل</button>
+        <button type="button" class="btn d" id="shNo">رفض</button>
+        <button type="button" class="btn" id="shNext">التالي</button>
+      </div>
+    </div>
+    <div class="sh-done" id="shDone" aria-hidden="true">✓</div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/errlog.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/shiftadmin.js"></script>
+  <script type="module" src="js/pending-sum.js"></script>
+  <script type="module" src="js/report.js"></script>
+  <script type="module" src="js/exports.js"></script>
+</body>
+</html>

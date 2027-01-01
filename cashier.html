@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <script src="js/gate.js" data-need="cashier"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#075B68">
+  <title>أبو حالوب | الكاشير</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/cashier.css">
+  <link rel="stylesheet" href="css/roles.css">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+</head>
+<body>
+  <header class="topbar noprint">
+    <div class="wrap">
+      <img class="logo" src="css/logo.png" alt="شعار أبو حالوب">
+      <div class="brand-info">
+        <div class="brand-name">أبو حالوب</div>
+        <h1 id="ttl">جرد الوصولات</h1>
+        <div class="status-line"><span id="who"></span></div>
+      </div>
+      <button type="button" class="btn" id="out">خروج</button>
+    </div>
+  </header>
+  <main>
+    <div class="view" id="v-today">
+      <section id="curSec">
+        <h2>وصل جديد</h2>
+        <div class="mut" id="noMenu" hidden>لم تصل قائمة المواد بعد. اتصل بالإنترنت، أو اطلب من المسؤول نشرها.</div>
+        <div id="cur"></div>
+        <div class="dock">
+          <div class="dk1">
+            <div class="norow"><input id="no" dir="ltr" placeholder="رقم الوصل" inputmode="numeric" autocomplete="off" aria-label="رقم الوصل"></div>
+            <div class="dkn"><small>مبلغ الوصل</small><b id="bt">0</b></div>
+          </div>
+          <div class="dk2"><button type="button" class="big" id="save">حفظ الوصل ورفعه</button><button type="button" class="big" id="saveNo">حفظ دفعة بدون رقم وصل</button></div>
+        </div>
+      </section>
+      <section>
+        <h2>وصولاتي غير المستلمة</h2>
+        <div class="lab tot"><span id="mineN">0 وصل</span><b id="mineT">0</b></div>
+        <input id="find" class="log-search" type="search" inputmode="numeric" placeholder="بحث برقم الوصل..." aria-label="بحث برقم الوصل">
+        <div id="mine"></div>
+      </section>
+    </div>
+    <div class="view" id="v-exp" hidden>
+      <section>
+        <h2>مصروف جديد</h2>
+        <div class="stack">
+          <input id="exN" placeholder="تفاصيل المصروف" maxlength="200" aria-label="تفاصيل المصروف">
+          <input id="exA" data-money="1" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ">
+          <button type="button" class="big" id="exSave">حفظ المصروف</button>
+        </div>
+      </section>
+      <section>
+        <h2>مصاريفي غير المستلمة</h2>
+        <div id="myEx"></div>
+      </section>
+    </div>
+    <div class="view" id="v-shift" hidden>
+      <section>
+        <h2>ملخص الشفت</h2>
+        <div id="shSum"></div>
+        <div class="stack"><button type="button" class="big" id="shClose">تسليم الشفت</button></div>
+      </section>
+    </div>
+  </main>
+  <nav class="nav-tabs noprint" aria-label="التنقل الرئيسي">
+    <div class="wrap" id="tabs">
+      <button type="button" data-v="today" aria-current="page">اليوم</button>
+      <button type="button" data-v="exp">المصاريف</button>
+      <button type="button" data-v="shift">الشفت</button>
+    </div>
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/errlog.js"></script>
+  <script type="module" src="js/cashier.js"></script>
+  <script type="module" src="js/shift.js"></script>
+</body>
+</html>

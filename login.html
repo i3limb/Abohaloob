@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#075B68">
+  <title>أبو حالوب | تسجيل الدخول</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/roles.css">
+  <style>
+    .login { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 24px 18px; }
+    /* إيوان تراثي يحيط بالشعار والنموذج */
+    .arch { position: relative; border: 1.5px solid var(--brass); border-radius: 50% 50% 26px 26px / 150px 150px 26px 26px; padding: 34px 18px 22px; background: var(--g-fill); box-shadow: var(--g-drop); }
+    .arch::before { content: ""; position: absolute; inset: 7px; border: 1px solid var(--g-edge); border-radius: inherit; pointer-events: none; }
+    .login .arch img { width: 156px; display: block; margin: 8px auto 22px; }
+    .login form { position: relative; padding: 0; gap: 12px; }
+    .login input { min-height: 54px; border-radius: var(--r-md); text-align: right; }
+    .pw { position: relative; }
+    .pw input { padding-left: 76px; }
+    .pw button { position: absolute; left: 6px; top: 6px; bottom: 6px; border: 0; background: none; color: var(--brass); font: inherit; font-size: var(--fs-sm); padding: 0 12px; min-height: 0; box-shadow: none; }
+    .login #go { min-height: 54px; margin-top: 4px; }
+    .login #msg { color: var(--bad); min-height: 1.4em; }
+  </style>
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+</head>
+<body>
+  <main class="login">
+    <div class="arch">
+      <img src="css/logo.png" alt="شعار أبو حالوب">
+      <form id="f">
+        <input id="u" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" required aria-label="اسم المستخدم">
+        <div class="pw">
+          <input id="p" type="password" placeholder="كلمة السر" autocomplete="current-password" required aria-label="كلمة السر">
+          <button type="button" id="eye" aria-pressed="false">إظهار</button>
+        </div>
+        <button class="big" id="go">دخول</button>
+        <div id="msg" role="alert"></div>
+      </form>
+    </div>
+  </main>
+  <script type="module">
+    import { login, session, homeFor } from "./js/auth.js";
+    const s = session();
+    if (s) location.replace(homeFor(s.role));
+    const $ = (i) => document.getElementById(i);
+    $("eye").onclick = () => {
+      const show = $("p").type === "password";
+      $("p").type = show ? "text" : "password";
+      $("eye").textContent = show ? "إخفاء" : "إظهار";
+      $("eye").setAttribute("aria-pressed", show);
+    };
+    $("f").onsubmit = async (e) => {
+      e.preventDefault();
+      $("go").disabled = true;
+      $("go").textContent = "جارٍ الدخول…";
+      $("msg").textContent = "";
+      try {
+        const x = await login($("u").value, $("p").value);
+        location.replace(homeFor(x.role));
+      } catch (err) {
+        $("msg").textContent = err instanceof TypeError ? "لا يوجد اتصال بالإنترنت" : err.message;
+        $("go").disabled = false;
+        $("go").textContent = "دخول";
+      }
+    };
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  </script>
+</body>
+</html>

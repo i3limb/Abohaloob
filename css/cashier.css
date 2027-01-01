@@ -1,0 +1,252 @@
+/* شاشة الكاشير — حسب مرجع تصميم أبو حالوب. لا تأثير على باقي الشاشات. */
+#v-today .cc { padding: 11px 9px; gap: 7px; border-radius: 16px; }
+#v-today .cc .nm { font-size: 15px; }
+#v-today .cc .price { flex: none; margin-inline-start: 2px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#v-today .cc .price:empty { display: none; }
+#v-today .ctr button, #v-today .ctr input { height: 44px; min-height: 44px; border-radius: 12px; }
+#v-today .ctr button, #v-today .ctr button.p { box-shadow: none; }
+#v-today .shifts button { min-height: 48px; box-shadow: none; border-radius: 12px; font-size: 14px; }
+
+#v-today .dock { padding: 8px 12px; border-radius: 20px; }
+#v-today .shifts { margin-bottom: 8px; }
+#v-today .dk1 { margin-bottom: 8px; }
+#v-today .norow input { height: 48px; font-size: 18px; }
+#v-today .dkn { min-width: 128px; border-bottom: 2px solid #C59A5B; }
+#v-today .dkn small { font-size: 12px; }
+#v-today .dkn b { font-size: 28px; font-variant-numeric: tabular-nums; }
+/* ترتيب الكاشير: الشفت فوق، واللوحة سطرين فقط */
+#v-today .dk1 .norow { order: 0; }
+#v-today .dk1 { flex-wrap: wrap; margin: 0; }
+#v-today .norow { flex: 1 1 100%; margin-bottom: 8px; }
+#v-today .dk2 .big { margin: 0; flex: 1; width: 100%; min-height: 52px; font-size: 19px; font-weight: 800; border-radius: 12px; }
+#v-today .dock { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+#v-today .dk1 { display: contents; }
+#v-today .norow { grid-column: 1 / -1; }
+#v-today .dkn { grid-column: 1; min-width: 112px; }
+#v-today .dk2 { grid-column: 2; }
+#v-today .nrw { flex: none; min-height: 48px; margin: 0; padding: 0 10px; gap: 6px; font-size: 12px; border: 1px solid var(--line-strong); border-radius: 12px; }
+#v-today .nrw:has(:checked) { border: 2px solid var(--teal); font-weight: 800; }
+/* اسم الشفت المختار يبقى ظاهر يم المجموع حتى ما ينحفظ على شفت غلط */
+#v-today:has(#shifts [data-s="0"][aria-pressed="true"]) .dkn small::after { content: " · ليلي"; }
+#v-today:has(#shifts [data-s="1"][aria-pressed="true"]) .dkn small::after { content: " · صباحي"; }
+#v-today:has(#shifts [data-s="2"][aria-pressed="true"]) .dkn small::after { content: " · مسائي"; }
+/* على الشاشة العريضة اللوحة عمود جانبي: المواصفة أعلاه تبقى صالحة */
+@media (min-width: 900px) { #v-today #curSec > .dock { border-radius: 16px; } }
+
+@media (prefers-color-scheme: light) {
+  #v-today .cc { border-color: rgba(197,154,91,.4); }
+  #v-today .dock { background: rgba(255, 253, 248, 0.97); }
+  #v-today .cc.on { background: linear-gradient(rgba(12,147,166,.12), rgba(12,147,166,.12)), var(--g-fill-hi); border: 2px solid #0C93A6; padding: 10px 8px; }
+  #v-today :is(.ctr button, .ctr input, .shifts button, .norow input) { background: #F6F1E7; border: 1px solid rgba(44,34,30,.25); }
+  #v-today .ctr button.p { border: 2px solid #0C93A6; color: #2C221E; }
+  #v-today .ctr input, #v-today .cc.on .ctr input, #v-today .dkn b { color: #2C221E; }
+  #v-today .shifts button[aria-pressed="true"] { background: #075B68; border-color: #075B68; color: #F6F1E7; }
+  #v-today .dk2 .big { background: #0C93A6; border: 0; color: #fff; box-shadow: none; }
+  #v-today .dk2 .big:disabled { background: transparent; border: 1px dashed rgba(44,34,30,.45); color: #2C221E; opacity: .72; }
+}
+@media (prefers-color-scheme: dark) {
+  #v-today .cc.on { border: 2px solid #23b392; padding: 10px 8px; }
+  #v-today .dk2 .big { background: #23b392; border: 0; color: #06211b; box-shadow: none; }
+  #v-today .dk2 .big:disabled { background: transparent; border: 1px dashed var(--line-strong); color: var(--ink-2); opacity: 0.85; }
+}
+
+/* بعد المراجعة: العنوان المطوي مكرر مع زر «المواد والأسعار»، ومربع البحث كان مقصوصاً */
+#v-today #pr:not([open]) { display: none; }
+#v-today .isr .btn { flex: none; font-size: 12px; padding-inline: 8px; min-height: 48px; }
+#v-today .isr input { flex: 1; min-width: 0; min-height: 48px; font-size: 14px; }
+
+/* الألوان الثابتة الموحدة مع هوية أبو حالوب */
+
+/* ===== شاشة المصاريف: نفس المرجع ونفس الزجاج ===== */
+#v-exp section { border-radius: 16px; border: 1px solid rgba(197,154,91,.45); }
+#v-exp section > h2 { font-size: 16px; }
+#v-exp .it.set { grid-template-columns: minmax(0,1fr) auto auto; }
+#v-exp .it.set > input:first-child { grid-column: 1 / -1; }
+#v-exp .it.set :is(input, .ty, .sm) { min-height: 48px; border-radius: 12px; font-size: 16px; }
+#v-exp .it.set > input:nth-child(2) { min-width: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+#v-exp .it.set .ty { font-size: 14px; }
+#v-exp .lab b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#v-exp #exAll { font-size: 28px; border-bottom: 2px solid #C59A5B; }
+/* زر رئيسي واحد: إضافة مصروف. إضافة دخل ثانوي */
+#v-exp .add { width: calc(100% - 24px); margin: 8px 12px; min-height: 52px; border-radius: 12px; border: 2px solid #0C93A6; }
+#v-exp #add_exl { background: #0C93A6; color: #fff; font-size: 19px; }
+#v-exp .it.set :is(input, .ty, .sm) { border: 1px solid var(--line-strong); }
+
+/* ===== شاشة الرواتب ===== */
+#v-pay section { border-radius: 16px; border: 1px solid var(--g-edge); }
+#v-pay section > h2 { font-size: 16px; color: var(--ink); }
+#v-pay :is(input, select, .btn, .sm, .add) { min-height: 46px; border-radius: 12px; }
+#v-pay :is(input, select) { border: 1px solid var(--line-strong); font-size: 16px; min-width: 0; }
+/* بطاقة الموظف */
+#v-pay .emp { padding: 12px; background: var(--g-flat); }
+#v-pay .emp .lab { flex-wrap: wrap; padding: 0 0 8px; font-size: 16px; font-weight: 800; }
+#v-pay .emp .lab b { font-size: 16px; font-variant-numeric: tabular-nums; border-bottom: 2px solid var(--brass); }
+#v-pay .emp .btn { min-width: 68px; font-size: 15px; font-weight: 800; border: 1.5px solid var(--accent); color: var(--accent-text); background: transparent; box-shadow: none; }
+#v-pay .emp .btn:last-child { border-color: var(--bad); color: var(--bad); }
+#v-pay .pay-entry .it.set { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; }
+#v-pay .pay-entry .it.set > input:first-child { text-align: start; }
+#v-pay .add { width: calc(100% - 24px); margin: 8px 12px; border: 1px solid var(--line-strong); }
+#v-pay .lab.tot b { font-size: 18px; }
+#v-pay .pay-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; }
+#v-pay .pay-tbl th { background: #075B68; color: #F6F1E7; font-size: 0.78rem; padding: 9px 6px; }
+#v-pay .pay-tbl td { font-size: 0.88rem; padding: 9px 6px; font-variant-numeric: tabular-nums; }
+#v-pay .pay-tbl tr:last-child td { font-weight: 800; background: var(--g-flat); }
+#v-pay .pay-tbl td:first-child, #v-pay .pay-tbl th:first-child { text-align: start; }
+#v-pay #payOut table th:first-child { border-start-start-radius: 8px; }
+#v-pay #payOut table th:last-child { border-start-end-radius: 8px; }
+#v-pay #payEmpOut table { margin-top: 8px; }
+#v-pay #payEmpOut table th { background: #075B68; color: #F6F1E7; }
+/* الزر الرئيسي الوحيد: تقرير الرواتب */
+#v-pay #payPdf { background: #075B68; color: #F6F1E7; font-size: 16px; border: 0; box-shadow: none; }
+#v-pay #payEmpPdf { background: transparent; color: var(--accent-text); border: 1.5px solid var(--accent); box-shadow: none; }
+#v-pay #payEmpPdf:disabled { border-color: var(--line-strong); color: var(--ink-2); opacity: 0.6; }
+#v-pay hr { border: 0; border-top: 1px solid var(--g-line); margin: 14px 0; }
+@media (prefers-color-scheme: dark) {
+  #v-pay .emp .btn { border-color: var(--teal); color: var(--accent-text); }
+  #v-pay .emp .btn:last-child { border-color: var(--bad); color: var(--bad); }
+  #v-pay #payPdf { background: #23b392; color: #05221c; }
+  #v-pay .pay-tbl th, #v-pay #payEmpOut table th { background: #164844; color: #f5ede1; }
+}
+
+/* ===== شاشة الملخص ===== */
+/* الموبايل: الشريط المتحرك الأصلي. الشاشات العريضة: كل التبويبات ظاهرة */
+#v-sum .jump button { min-height: 44px; padding-inline: 12px; font-size: 0.85rem; }
+@media (min-width: 720px) { #v-sum .jump { flex-wrap: wrap; overflow: visible; gap: 6px; } }
+#v-sum details { border-radius: 16px; border: 1px solid var(--g-edge); }
+/* المطلوب بالكاشير هو أهم رقم: بعرض الشاشة */
+#v-sum #sumStats > div:last-child { grid-column: 1 / -1; border-bottom: 3px solid #C59A5B; }
+#v-sum #sumStats > div:last-child b { font-size: 28px; }
+/* المواد اللي ما انباعت ما تزحم الجدول */
+#v-sum #day tr.zero { display: none; }
+/* تسلسل الوصولات: النص ثم النتيجة، بدل عمودين مضغوطين */
+#v-sum #seqBody .lab { flex-direction: column; align-items: flex-start; gap: 4px; }
+#v-sum #sumStats > div:last-child { order: -1; }
+
+/* ===== شاشة الورقة: للعرض على الشاشة فقط، الطباعة تبقى مثل ما هي ===== */
+#v-sheet .bar .btn { min-height: 48px; border-radius: 12px; }
+/* ألوان الورقة (شاشة وطباعة): حدود بنية أوضح على الورق */
+:is(#v-sheet, #archDay) .paper { border: 1px solid #8A817C; border-radius: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:is(#v-sheet, #archDay) .paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+:is(#v-sheet, #archDay) .paper .pt { border-color: #075B68; }
+:is(#v-sheet, #archDay) .paper td, :is(#v-sheet, #archDay) .paper th { border-color: #8A817C; }
+:is(#v-sheet, #archDay) .paper :is(.h1, .h2) { background: #075B68 !important; color: #fff !important; }
+:is(#v-sheet, #archDay) .paper :is(.h3, .h4), :is(#v-sheet, #archDay) .paper .tg td { background: #F6F1E7 !important; color: #2C221E !important; }
+@media print { :is(#v-sheet, #archDay) .paper { border: 0; border-radius: 0; } }
+/* على الموبايل جدول الخلاصة كان ياخذ ثلثين العرض ويبقى فراغ يمه */
+@media screen and (max-width: 719px) { :is(#v-sheet, #archDay) .paper .bt { width: 100%; } }
+@media print { html:has(#v-sheet:not([hidden])), body:has(#v-sheet:not([hidden])) { background: #fff !important; } #v-sheet ~ *, body:has(#v-sheet:not([hidden])) footer { display: none !important; } }
+
+/* الطباعة و PDF بخط القاهرة العريض (محلي). كل الأوزان تستخدم ملف Bold */
+@font-face { font-family: "CairoPrint"; src: url(../fonts/Cairo-Bold.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+@media print { body, body * { font-family: "CairoPrint", "Noto Kufi Arabic", sans-serif !important; } }
+
+/* ===== شاشة الأرشيف ===== */
+#v-arch details { border-radius: 16px; border: 1px solid rgba(197,154,91,.45); }
+#v-arch :is(.btn, .big, input[type="date"], input[type="search"]) { min-height: 48px; border-radius: 12px; }
+#v-arch .jump button { min-height: 48px; }
+@media (min-width: 720px) { #v-arch .jump { flex-wrap: wrap; overflow: visible; } }
+/* أزرار التقرير المخصص كانت مضغوطة: «عرض» بسطر كامل */
+#v-arch .rp #rpShow { flex: 1 1 100%; }
+/* الخانة الأخيرة المنفردة تاخذ العرض */
+#v-arch #pStats > div:last-child:nth-child(even) { grid-column: 1 / -1; border-bottom: 3px solid #C59A5B; }
+
+/* ===== الأرشيف (إعادة بناء) + زجاج سيري بألوان المرجع ===== */
+:root:root { --sign: #0C93A6; --sky: #075B68; --brass: #C59A5B; --crimson: #C59A5B; }
+@media (prefers-reduced-motion: reduce) { .topbar, .nav-tabs { animation: none !important; } }
+#v-arch .jump button:is([aria-pressed="true"], [aria-current="true"], .on, .active) { background: #075B68; color: #F6F1E7; border-color: #C59A5B; }
+/* مبيعات الفترة: أهم رقم */
+#v-arch #pStats > .wd { grid-column: 1 / -1; background: #075B68; color: #F6F1E7; border-radius: 12px; padding: 12px; }
+#v-arch #pStats > .wd b { font-size: 28px; color: #F6F1E7; font-variant-numeric: tabular-nums; }
+/* الأيام المحفوظة: بطاقات صلبة، المبلغ بني مع خط ذهبي */
+#v-arch .dayrow { width: 100%; min-height: 64px; margin-bottom: 8px; padding: 12px; border-radius: 16px; border: 1px solid rgba(197,154,91,.45); box-shadow: none; }
+#v-arch .dayrow .dn { font-size: 16px; font-weight: 800; }
+#v-arch .dayrow .ds { font-size: 12px; }
+#v-arch .dayrow b { color: var(--ink) !important; font-size: 18px; font-variant-numeric: tabular-nums; border-bottom: 2px solid #C59A5B; }
+#v-arch #archDay .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ===== إصلاحات المراجعة (المرحلة 28) ===== */
+.topbar .undo { min-height: 48px; }
+/* تنبيه النسخة: سطر مضغوط */
+#bkWarn:not([hidden]) { display: flex; align-items: center; gap: 8px; padding: 8px; margin-block: 4px; }
+#bkWarn #bkWarnT { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; margin: 0; }
+#bkWarn .btn { flex: none; width: auto; min-height: 48px; margin: 0; padding-inline: 8px; font-size: 12px; }
+/* لوحة الكاشير أقصر */
+#v-today .dock { padding-block: 6px; }
+#v-today .norow { margin-bottom: 4px; }
+#v-today .dk2 .big { min-height: 48px; }
+#v-today .dkn b { line-height: 1.2; }
+/* التقرير الشهري ينزل جوه حتى تطلع مبيعات الفترة فوق */
+#v-arch:not([hidden]) { display: flex; flex-direction: column; }
+#v-arch > details { order: 2; }
+/* الرواتب: أزرار الإضافة ثانوية، والرئيسي تقرير الرواتب */
+#v-pay .add { border: 1px solid rgba(44,34,30,.25); }
+
+/* ===== شريط علوي ثابت ومتسق ===== */
+.cloud-up { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; border: 1px solid rgba(197,154,91,.65); background: transparent; color: #F6F1E7; margin-inline-start: auto; cursor: pointer; }
+.cloud-up:disabled { opacity: .45; }
+.em #cloudUp { display: none; }
+/* انقطاع السحابة: شارة واضحة */
+.topbar:is([data-s="off"], [data-s="err"]) #cl { display: inline-block; background: #A65E00; color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
+.topbar:is([data-s="off"], [data-s="err"]) #cl::before { content: "!"; display: inline-block; width: 16px; margin-inline-end: 4px; border: 1px solid #fff; border-radius: 50%; text-align: center; line-height: 14px; }
+/* أعلى الكاشير مضغوط */
+#v-today #curSec > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#v-today #curSec .shifts { padding-block: 4px; margin-bottom: 0; }
+#v-today #curSec .isr { padding-block: 0 4px; margin-block: 0; }
+/* خيار الجهاز الرئيسي */
+.risk { display: block; margin-top: 4px; font-size: 12px; color: #C42329; font-weight: 800; }
+/* حذف اليوم: أصغر وبعيد عن التعديل */
+#v-arch #archDay .bar .btn.d { grid-column: 1 / -1; justify-self: center; margin-top: 16px; padding-inline: 24px; width: auto; font-size: 12px; }
+.topbar #cl { white-space: nowrap; }
+.topbar .undo { flex: none; }
+
+/* ===== المرحلة 30: الاسم والمبلغ بسطر واحد للمصاريف ===== */
+#v-exp .it.set { display: grid; grid-template-columns: minmax(0,1fr) 88px auto auto; gap: 6px; align-items: center; }
+#v-exp .it.set > input:first-child { grid-column: auto; text-align: start; font-size: 14px; padding-inline: 8px; }
+#v-exp .it.set > input { width: 100%; min-width: 0; font-size: 14px; padding-inline: 6px; }
+#v-exp .it.set .ty { width: 70px; min-width: 0; padding-inline: 2px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#v-exp .it.set .sm { min-width: 48px; width: 48px; padding: 0; font-size: 12px; }
+/* المتبقي أصغر من الاسم والسطر واحد */
+#v-pay .emp .lab { flex-wrap: nowrap; gap: 8px; align-items: center; }
+#v-pay .emp .lab > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#v-pay .emp .lab b { flex: none; font-size: 12px; white-space: nowrap; }
+
+/* ===== المرحلة 31 ===== */
+/* بدون وصل: دائرة فارغة، وتمتلئ بالتيل عند التأشير */
+#v-today .nrw input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-width: 22px; margin: 0; padding: 0; border: 2px solid #075B68; border-radius: 50%; background: transparent; box-shadow: none; }
+#v-today .nrw input[type="checkbox"]:checked { background: #0C93A6; box-shadow: inset 0 0 0 4px #F6F1E7; }
+#v-today .nrw input[type="checkbox"]::before, #v-today .nrw input[type="checkbox"]::after { content: none; }
+.xp { width: calc(100% - 24px); margin: 8px 12px; min-height: 48px; border-radius: 12px; }
+#v-arch :is(#rpOut, #mrBody, #dedBox) table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#v-arch :is(#rpOut, #mrBody, #dedBox) :is(th, td) { border: 1px solid var(--line-strong); padding: 6px 4px; text-align: center; font-variant-numeric: tabular-nums; }
+#v-arch :is(#rpOut, #mrBody, #dedBox) th { background: #075B68; color: #F6F1E7; }
+#v-arch #rpOut h3 { background: #F6F1E7; color: #075B68; padding: 8px; border-inline-start: 4px solid #C59A5B; }
+@media print {
+  #rpOut, #rpOut *, #archDay, #archDay * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #rpOut th { background: #075B68 !important; color: #fff !important; }
+  #rpOut h3 { background: #F6F1E7 !important; color: #075B68 !important; }
+}
+/* زر حفظ الوصل أكبر بحوالي 0.05 سم، وخانة الرقم متناسقة وياه */
+#v-today .dk2 .big { min-height: 50px; font-size: 20px; }
+#v-today .norow input, #v-today .nrw { height: 50px; min-height: 50px; }
+#v-today .nrw input[type="checkbox"] { width: 22px !important; height: 22px !important; min-width: 22px !important; min-height: 22px !important; flex: none !important; }
+
+/* ===== تعديل السلف والخصومات وتقرير الرواتب على شاشة الآيفون ===== */
+@media (max-width: 480px) {
+  #v-pay .pay-entry .it.set { grid-template-columns: minmax(0, 1fr) 92px auto; gap: 6px; }
+  #v-pay .pay-entry .it.set .sm { min-width: 46px; width: 46px; padding: 0; font-size: 12px; }
+  #v-pay #payOut { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #v-pay .pay-tbl th, #v-pay .pay-tbl td { padding: 7px 3px; font-size: 12px; }
+  #v-pay .pay-tbl td:first-child { white-space: normal; overflow-wrap: anywhere; max-width: 92px; }
+  #v-today .dk2 .big { font-size: 17px; }
+  #v-today .dkn { min-width: 98px; }
+  #v-today .dkn b { font-size: 24px; }
+}
+#v-pay #payCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+#v-pay #payCards:not(:has(.emp)) { display: block; }
+#v-pay #payCards .emp { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 8px; border: 1px solid var(--g-line); border-radius: 14px; }
+#v-pay #payCards .emp .lab { flex-direction: column; align-items: center; justify-content: flex-start; flex: 1; gap: 4px; padding: 0; text-align: center; }
+#v-pay #payCards .emp .lab > :first-child { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 15px; }
+#v-pay #payCards .emp .lab b { max-width: 100%; white-space: normal; text-align: center; }
+#v-pay #payCards .emp .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#v-pay #payCards .emp input { grid-column: 1 / -1; width: 100%; min-height: 44px; text-align: center; }
+#v-pay #payCards .emp .btn { width: 100%; min-width: 0; min-height: 44px; padding-inline: 4px; }

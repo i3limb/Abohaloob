@@ -1,0 +1,33 @@
+{
+  "name": "أبو حالوب | إدارة الوصولات والحسابات",
+  "short_name": "أبو حالوب",
+  "description": "نظام إدارة الوصولات والمبيعات والحسابات اليومية - أبو حالوب",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0c0907",
+  "theme_color": "#0c0907",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./index.html",
+  "scope": "./"
+}
